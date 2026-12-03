@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نيو مول — نظام إدارة المنتجات وطلبات الزبائن</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="نيو مول" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .brand small {
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      transition: 0.15s ease;
+    }
+    button:hover { background: #293548; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.whatsapp {
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+    }
+    button.whatsapp:hover { background: #166534; }
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: var(--danger); color: #fff; }
+
+    .container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 90px 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+    }
+    .toolbar input, .toolbar select {
+      max-width: 230px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--card-2);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .st-new { background: #1e3a8a; color: #bfdbfe; }
+    .st-work { background: #78350f; color: #fde68a; }
+    .st-ready { background: #14532d; color: #bbf7d0; }
+    .st-done { background: #334155; color: #e2e8f0; }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .actions button {
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
+    .hidden { display: none !important; }
+
+    .hint-box {
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .modal-box h3 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .receipt {
+      background: #ffffff;
+      color: #111827;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .receipt h3 {
+      margin: 0 0 4px;
+      text-align: center;
+      font-size: 1.25rem;
+    }
+    .receipt .center {
+      text-align: center;
+      color: #4b5563;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .receipt .line {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #d1d5db;
+      font-size: 0.92rem;
+    }
+    .receipt-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      justify-content: flex-end;
+    }
+    .receipt-actions button {
+      color: #111827;
+      background: #e5e7eb;
+      border-color: #d1d5db;
+    }
+    .receipt-actions button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      .receipt, .receipt * { visibility: visible; }
+      .receipt {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        max-width: 100%;
+        box-shadow: none;
+      }
+      .receipt-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>محل نيو مول — متابعة الطلبات والمنتجات</h1>
+      <small>هاتف: 07889459090 | العملة: دينار عراقي (د.ع)</small>
+    </div>
+    <div class="tabs">
+      <button id="installAppBtn" class="whatsapp hidden" onclick="installPWA()">تثبيت التطبيق</button>
+      <button id="tabAdminBtn" class="primary" onclick="switchTab('admin')">الطلبات (<span id="ordersCountTab">0</span>)</button>
+      <button id="tabProductsBtn" onclick="switchTab('products')">منتجاتي (<span id="productsCountTab">0</span>)</button>
+      <button id="tabTrackBtn" onclick="switchTab('track')">تتبع طلب زبون</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="adminSection" class="grid">
+      <div class="card">
+        <h2>إضافة طلب جديد</h2>
+        <form id="orderForm" onsubmit="addOrder(event)">
+          <div class="field">
+            <label>اسم الزبون *</label>
+            <input type="text" id="customerName" required placeholder="مثال: أحمد محمود" />
+          </div>
+          <div class="field">
+            <label>رقم الهاتف *</label>
+            <input type="tel" id="customerPhone" required placeholder="مثال: 07700000000" />
+          </div>
+          <div class="field">
+            <label>اختر من منتجاتك المحفوظة (اختياري)</label>
+            <select id="productPresetSelect" onchange="applySelectedProduct()">
+              <option value="">-- اختر منتجاً لتعبئة الاسم والسعر تلقائياً --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الطلب / المنتج / الخدمة *</label>
+            <input type="text" id="itemName" required placeholder="اكتب اسم الطلب أو اختره من القائمة أعلاه..." />
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label>العدد *</label>
+              <input type="number" id="quantity" min="1" step="1" value="1" oninput="recalcTotalFromQty()" required />
+            </div>
+            <div class="field">
+              <label>سعر القطعة (د.ع)</label>
+              <input type="number" id="unitPrice" min="0" step="250" value="0" oninput="recalcTotalFromQty()" />
+            </div>
+            <div class="field">
+              <label>الإجمالي (د.ع)</label>
+              <input type="number" id="totalCost" min="0" step="250" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>المدفوع / العربون (د.ع)</label>
+            <input type="number" id="paidAmount" min="0" step="250" value="0" />
+          </div>
+          <div class="field">
+            <label>تفاصيل إضافية</label>
+            <textarea id="notes" placeholder="ملاحظات، لون، قياس، أو مواصفات..."></textarea>
+          </div>
+          <div class="field">
+            <label>حالة الطلب</label>
+            <select id="status">
+              <option value="قيد التجهيز">قيد التجهيز</option>
+              <option value="بانتظار الوصول">بانتظار الوصول</option>
+              <option value="جاهز للاستلام">جاهز للاستلام</option>
+              <option value="تم التسليم">تم التسليم</option>
+            </select>
+          </div>
+          <button type="submit" class="primary" style="width:100%">حفظ الطلب وإصدار وصل</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل طلبات نيو مول (<span id="ordersCount">0</span>)</h2>
+        <div class="toolbar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+            <input type="text" id="searchInput" oninput="renderOrders()" placeholder="بحث برقم الطلب، الاسم، أو الهاتف..." />
+            <select id="statusFilter" onchange="renderOrders()">
+              <option value="ALL">كل الحالات</option>
+              <option value="قيد التجهيز">قيد التجهيز</option>
+              <option value="بانتظار الوصول">بانتظار الوصول</option>
+              <option value="جاهز للاستلام">جاهز للاستلام</option>
+              <option value="تم التسليم">تم التسليم</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button onclick="exportData()">نسخة احتياطية</button>
+            <button onclick="document.getElementById('importFile').click()">استيراد</button>
+            <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>الزبون</th>
+                <th>الطلب والعدد</th>
+                <th>المتبقي</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="productsSection" class="grid hidden">
+      <div class="card">
+        <h2>إضافة منتج جديد لقائمة المحل</h2>
+        <div class="hint-box">
+          أضف منتجاتك وأسعارها بالدينار العراقي هنا، ويمكنك تعديل سعر أي منتج لاحقاً بضغطة زر.
+        </div>
+        <form id="productForm" onsubmit="addProduct(event)">
+          <div class="field">
+            <label>اسم المنتج / الخدمة *</label>
+            <input type="text" id="prodName" required placeholder="مثال: ساعة ذكية / عطر / حقيبة..." />
+          </div>
+          <div class="field">
+            <label>القسم / الفئة (اختياري)</label>
+            <input type="text" id="prodCategory" placeholder="مثال: إلكترونيات / ملابس / هدايا..." />
+          </div>
+          <div class="field">
+            <label>السعر (دينار عراقي) *</label>
+            <input type="number" id="prodPrice" required min="0" step="250" placeholder="مثال: 25000" />
+          </div>
+          <div class="field">
+            <label>وصف أو ملاحظات افتراضية</label>
+            <input type="text" id="prodNote" placeholder="مثال: شامل التوصيل أو الضمان..." />
+          </div>
+          <button type="submit" class="primary" style="width:100%">حفظ المنتج</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>قائمة منتجات محل نيو مول (<span id="productsCount">0</span>)</h2>
+        <div class="toolbar">
+          <input type="text" id="productSearchInput" oninput="renderProducts()" placeholder="بحث في المنتجات..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المنتج</th>
+                <th>الفئة</th>
+                <th>السعر</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="trackSection" class="hidden">
+      <div class="card" style="max-width:560px; margin:0 auto;">
+        <h2>تتبع حالة الطلب — محل نيو مول</h2>
+        <p style="color:var(--muted); margin-top:0;">أدخل رقم الطلب أو رقم الهاتف للاطلاع على الحالة الحالية والمبلغ المتبقي.</p>
+        <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" id="trackQuery" placeholder="مثال: 101 أو 07700000000" />
+          <button class="primary" onclick="searchCustomerOrder()">بحث</button>
+        </div>
+        <div id="trackResult"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="editProductModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>تعديل بيانات المنتج</h3>
+      <form onsubmit="saveEditedProduct(event)">
+        <input type="hidden" id="editProdId" />
+        <div class="field">
+          <label>اسم المنتج *</label>
+          <input type="text" id="editProdName" required />
+        </div>
+        <div class="field">
+          <label>القسم / الفئة</label>
+          <input type="text" id="editProdCategory" />
+        </div>
+        <div class="field">
+          <label>السعر (د.ع) *</label>
+          <input type="number" id="editProdPrice" required min="0" step="250" />
+        </div>
+        <div class="field">
+          <label>ملاحظات افتراضية</label>
+          <input type="text" id="editProdNote" />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+          <button type="button" onclick="closeEditProductModal()">إلغاء</button>
+          <button type="submit" class="primary">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="receipt" id="receiptContent"></div>
+  </div>
+
+  <script>
+    const SHOP_NAME = "محل نيو مول";
+    const SHOP_PHONE = "07889459090";
+    const CURRENCY = "د.ع";
+    const ORDERS_KEY = "new_mall_orders_v1";
+    const PRODUCTS_KEY = "new_mall_products_v1";
+
+    let orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    let products = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "[]");
+    let deferredPrompt = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installAppBtn").classList.remove("hidden");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installAppBtn").classList.add("hidden");
+    }
+
+    function formatIQD(val) {
+      return `${Number(val || 0).toLocaleString("en-US")} ${CURRENCY}`;
+    }
+
+    function saveOrders() {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function saveProducts() {
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+      renderProducts();
+      populateProductSelect();
+    }
+
+    function nextOrderNumber() {
+      if (orders.length === 0) return 101;
+      return Math.max(...orders.map(o => Number(o.id) || 100)) + 1;
+    }
+
+    function recalcTotalFromQty() {
+      const qty = Math.max(1, Number(document.getElementById("quantity").value) || 1);
+      const unit = Number(document.getElementById("unitPrice").value) || 0;
+      document.getElementById("totalCost").value = qty * unit;
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      const prod = {
+        id: Date.now(),
+        name: document.getElementById("prodName").value.trim(),
+        category: document.getElementById("prodCategory").value.trim() || "عام",
+        price: Number(document.getElementById("prodPrice").value) || 0,
+        note: document.getElementById("prodNote").value.trim()
+      };
+      products.unshift(prod);
+      saveProducts();
+      e.target.reset();
+    }
+
+    function openEditProductModal(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editProdId").value = p.id;
+      document.getElementById("editProdName").value = p.name;
+      document.getElementById("editProdCategory").value = p.category || "";
+      document.getElementById("editProdPrice").value = p.price;
+      document.getElementById("editProdNote").value = p.note || "";
+      document.getElementById("editProductModal").classList.remove("hidden");
+    }
+
+    function closeEditProductModal() {
+      document.getElementById("editProductModal").classList.add("hidden");
+    }
+
+    function saveEditedProduct(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("editProdId").value);
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      p.name = document.getElementById("editProdName").value.trim();
+      p.category = document.getElementById("editProdCategory").value.trim() || "عام";
+      p.price = Number(document.getElementById("editProdPrice").value) || 0;
+      p.note = document.getElementById("editProdNote").value.trim();
+      saveProducts();
+      closeEditProductModal();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("هل تريد حذف هذا المنتج من القائمة؟")) return;
+      products = products.filter(p => p.id !== id);
+      saveProducts();
+    }
+
+    function useProductForOrder(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      switchTab("admin");
+      document.getElementById("productPresetSelect").value = String(p.id);
+      applySelectedProduct();
+      document.getElementById("customerName").focus();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("productSearchInput").value.trim().toLowerCase();
+      const tbody = document.getElementById("productsBody");
+      const filtered = products.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      );
+
+      document.getElementById("productsCount").textContent = products.length;
+      document.getElementById("productsCountTab").textContent = products.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">لا توجد منتجات مضافة بعد</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(p.name)}</strong>
+            ${p.note ? `<br/><small style
