@@ -1,0 +1,17 @@
+"name": "محل نيو مول — إدارة الطلبات والمنتجات",
+  "short_name": "نيو مول",
+  "description": "تطبيق إدارة منتجات محل نيو مول ومتابعة طلبات الزبائن والوصولات",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
